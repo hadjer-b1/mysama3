@@ -1,17 +1,14 @@
 # Handoff
 ## Implemented
-Bilingual page, camera preview, sound listening with alerts, one-at-a-time model tests.
+New dark design (Arabic/English), sound alerts incl. knock and bell, push-to-talk transcription (not saved), camera object boxes. Camera and microphone consent text.
 ## Tested
-npm test (translation keys, smoothing); syntax check; headless Chromium at 375 px: Arabic RTL persists after reload, switch back works, no page errors.
+npm test, syntax check, headless Chromium at 390 px (Arabic layout, navigation). Owner reported YAMNet labels appear on her device (earlier build).
 ## Not tested
-Microphone, camera, every model and library download, sound detection, any phone, HTTPS deploy. The build environment could not reach the model hosts.
+This build's alerts, transcription, object detection, any model download, HTTPS deploy.
 ## Unresolved
-Nothing pushed to GitHub yet. Phone model unknown.
+GitHub Pages run stuck queued. Speaker recognition, inbox storage and deletion, QR tags, legal pages not built. Model test buttons removed from the UI.
 ## Commands
 npm test
-python -m http.server 8000   (then open http://localhost:8000 on the laptop)
-git push -u origin main
-## Last commit with passing checks
-3bb180c
+python -m http.server 8000
 ## Single next action
-Push, enable GitHub Pages, run the four model tests on the phone and send the log.
+Deploy on Cloudflare Pages and test knock, speech and camera on the phone.

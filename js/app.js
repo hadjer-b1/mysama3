@@ -1,75 +1,113 @@
 import {dict} from "./i18n.js";
 import {makeSmoother} from "./sounds.js";
-const $=id=>document.getElementById(id), CDN="https://cdn.jsdelivr.net/npm/@mediapipe/";
-let lang="en", alertKey=null, statusKey=null, classifier, stream, ctx, camStream;
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
+const CDN="https://cdn.jsdelivr.net/npm/@mediapipe/", MODELS="https://storage.googleapis.com/mediapipe-models/";
+let lang="en", mic, cam, classifier, detector, worker, recording=null, listening=false, lastHit="", lastAt=0;
+const events=[];
 try{if(localStorage.getItem("lang")==="ar")lang="ar"}catch{}
-const t=k=>dict[lang][k];
+const t=k=>dict[lang][k]??k;
+
 function render(){
   document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-  document.querySelectorAll("[data-i]").forEach(el=>el.textContent=t(el.dataset.i));
-  $("lang").textContent=lang==="ar"?"English":"العربية"; $("lang").lang=lang==="ar"?"en":"ar";
-  $("alert").textContent=alertKey?`${t(alertKey)}. ${t("unknownSource")}.`:"";
-  $("status").textContent=statusKey?t(statusKey):"";
+  all("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  all("#languageBtn,#settingsLanguageBtn").forEach(b=>b.textContent=lang==="ar"?"English":"العربية");
+  $("cameraStatusText").textContent=t(cam?"cameraActive":"cameraInactive");
+  if(events[0]) $("alert").textContent=t(events[0].key);
+  $("events").replaceChildren(...events.map(e=>Object.assign(document.createElement("li"),{textContent:`${e.time}  ${t(e.key)}. ${t("unknownSource")}.`})));
 }
-const status=k=>{statusKey=k;render()};
-const log=s=>$("log").textContent+=s+"\n";
-$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("lang",lang)}catch{}render()};
+all("#languageBtn,#settingsLanguageBtn").forEach(b=>b.onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("lang",lang)}catch{}render()});
+all("[data-page]").forEach(b=>b.onclick=()=>{
+  all(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+b.dataset.page));
+  all(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===b.dataset.page));
+});
+const fail=e=>{console.error(e);$("permissionStatus").textContent=$("talkStatus").textContent=`${t("failed")} ${e.name??""}`};
 
-async function loadMediaPipe(kind){
+async function mediaPipe(kind,options){
   const lib=await import(`${CDN}tasks-${kind}@1.4.0/+esm`);
   const files=await lib.FilesetResolver[kind==="audio"?"forAudioTasks":"forVisionTasks"](`${CDN}tasks-${kind}@1.4.0/wasm`);
-  const base="https://storage.googleapis.com/mediapipe-models/";
-  return kind==="audio"
-    ?lib.AudioClassifier.createFromOptions(files,{baseOptions:{modelAssetPath:base+"audio_classifier/yamnet/float32/1/yamnet.tflite"}})
-    :lib.ObjectDetector.createFromOptions(files,{baseOptions:{modelAssetPath:base+"object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite"},scoreThreshold:.4});
+  return lib[kind==="audio"?"AudioClassifier":"ObjectDetector"].createFromOptions(files,options);
 }
-function stop(){
-  stream?.getTracks().forEach(x=>x.stop()); ctx?.close(); stream=ctx=null;
-  $("rec").hidden=true; $("start").disabled=false; $("stop").disabled=true;
-}
-$("stop").onclick=stop;
-$("start").onclick=async()=>{
-  $("start").disabled=true; alertKey=null; status("loading");
-  try{
-    ctx=new AudioContext({sampleRate:16000});
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    classifier??=await loadMediaPipe("audio");
-    await ctx.audioWorklet.addModule("js/capture.js");
-    const node=new AudioWorkletNode(ctx,"capture"), smooth=makeSmoother();
-    node.port.onmessage=({data})=>{
-      const cats=classifier.classify(data,ctx.sampleRate)[0]?.classifications[0].categories??[];
-      $("raw").textContent=cats.slice(0,3).map(c=>`${c.categoryName} ${c.score.toFixed(2)}`).join(" | ");
+
+// One microphone stream feeds both sound alerts and recording.
+async function openMic(){
+  if(mic) return;
+  const ctx=new AudioContext({sampleRate:16000});
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  await ctx.audioWorklet.addModule("js/capture.js");
+  const node=new AudioWorkletNode(ctx,"capture"), smooth=makeSmoother(), buf=new Float32Array(15600); let n=0;
+  node.port.onmessage=({data})=>{
+    if(recording){recording.push(data); if(recording.length>=300) finishTalk()}
+    for(const s of data){
+      buf[n++]=s; if(n<buf.length) continue; n=0;
+      if(!listening||!classifier) continue;
+      const cats=classifier.classify(buf,ctx.sampleRate)[0]?.classifications[0].categories??[];
+      $("raw").textContent=cats[0]?`${cats[0].categoryName} ${cats[0].score.toFixed(2)}`:"";
       const hit=smooth(cats);
-      if(hit&&hit!==alertKey){alertKey=hit;render();navigator.vibrate?.(300)}
-    };
-    ctx.createMediaStreamSource(stream).connect(node); await ctx.resume();
-    $("rec").hidden=false; $("stop").disabled=false; status("done");
-  }catch(e){stop();log(String(e));status(e.name==="NotAllowedError"||e.name==="NotFoundError"?"denied":"failed")}
-};
-$("cam").onclick=async()=>{
-  const v=$("video");
-  if(camStream){camStream.getTracks().forEach(x=>x.stop());camStream=null;v.hidden=true;return}
+      if(hit&&(hit!==lastHit||Date.now()-lastAt>5000)){
+        lastHit=hit;lastAt=Date.now();
+        events.unshift({key:hit,time:new Date().toLocaleTimeString()});events.length=Math.min(events.length,5);
+        render();navigator.vibrate?.(300);
+      }
+    }
+  };
+  ctx.createMediaStreamSource(stream).connect(node); await ctx.resume();
+  mic={ctx,stream};
+}
+function closeMic(){mic?.stream.getTracks().forEach(x=>x.stop());mic?.ctx.close();mic=null}
+
+$("micBtn").onclick=async()=>{
+  if(listening){listening=false;if(!recording)closeMic();$("micBtn").classList.remove("active");$("raw").textContent="";return}
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-    v.srcObject=camStream;v.hidden=false;await v.play();
-  }catch(e){log(String(e));status("denied")}
+    await openMic();
+    classifier??=await mediaPipe("audio",{baseOptions:{modelAssetPath:MODELS+"audio_classifier/yamnet/float32/1/yamnet.tflite"}});
+    listening=true;$("micBtn").classList.add("active");
+  }catch(e){closeMic();fail(e)}
 };
-const buttons=[...document.querySelectorAll("[data-m]")];
-buttons.forEach(b=>b.onclick=async()=>{
-  const name=b.dataset.m; buttons.forEach(x=>x.disabled=true); status("loading");
+
+async function finishTalk(){
+  const parts=recording; recording=null; $("talk").textContent=t("talk"); $("talk").dataset.i18n="talk";
+  if(!listening) closeMic();
+  const audio=new Float32Array(parts.length*1600); parts.forEach((p,i)=>audio.set(p,i*1600));
+  if(!audio.length) return;
+  $("talk").disabled=true; $("talkStatus").textContent=t("working");
+  worker??=new Worker("js/worker.js",{type:"module"});
+  const done=()=>$("talk").disabled=false;
+  worker.onerror=e=>{done();worker=null;fail(e)};
+  worker.onmessage=({data})=>{
+    done(); if(data.error) return fail(data.error);
+    $("talkStatus").textContent=data.text?"":t("empty");
+    if(data.text) $("transcripts").prepend(Object.assign(document.createElement("li"),{dir:"auto",textContent:data.text}));
+  };
+  worker.postMessage({audio,language:$("speech").value},[audio.buffer]);
+}
+$("talk").onclick=async()=>{
+  if(recording) return finishTalk();
+  try{await openMic();recording=[];$("talk").dataset.i18n="stopTalk";$("talk").textContent=t("stopTalk");$("talkStatus").textContent="●"}catch(e){fail(e)}
+};
+
+function draw(){
+  if(!cam) return;
+  const v=$("camera"), c=$("boxes"), g=c.getContext("2d");
+  if(v.videoWidth&&detector){
+    c.width=v.videoWidth;c.height=v.videoHeight;
+    const found=detector.detectForVideo(v,performance.now()).detections;
+    g.lineWidth=4;g.strokeStyle=g.fillStyle="#ffb45c";g.font=`${Math.round(c.width/22)}px sans-serif`;g.direction=document.documentElement.dir;
+    for(const {boundingBox:b,categories:[k]} of found){
+      g.strokeRect(b.originX,b.originY,b.width,b.height);
+      g.fillText(t(k.categoryName),b.originX+(lang==="ar"?b.width-8:8),b.originY+c.width/18);
+    }
+    $("seen").textContent=found.map(d=>t(d.categories[0].categoryName)).join(", ")||"…";
+  }
+  setTimeout(draw,300);
+}
+$("cameraBtn").onclick=async()=>{
+  const v=$("camera"), show=on=>{v.classList.toggle("active",on);$("cameraPlaceholder").hidden=on;$("cameraOverlayLabel").hidden=!on;$("boxes").hidden=!on;render()};
+  if(cam){cam.getTracks().forEach(x=>x.stop());cam=null;return show(false)}
   try{
-    let r;
-    if(name==="yamnet"||name==="detector"){
-      const t0=performance.now(); const m=await loadMediaPipe(name==="yamnet"?"audio":"vision");
-      r={load:Math.round(performance.now()-t0)}; m.close();
-    }else r=await new Promise((res,rej)=>{
-      const w=new Worker("js/worker.js",{type:"module"});
-      w.onmessage=({data})=>{w.terminate();data.ok?res(data):rej(data.error)};
-      w.onerror=e=>{w.terminate();rej(e.message||"worker failed")};
-      w.postMessage(name);
-    });
-    log(`${name}: load ${r.load} ms${r.infer?`, 3 s test ${r.infer} ms`:""}`);status("done");
-  }catch(e){log(`${name}: ${e}`);status("failed")}
-  buttons.forEach(x=>x.disabled=false);
-});
+    cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    v.srcObject=cam;await v.play();show(true);
+    detector??=await mediaPipe("vision",{baseOptions:{modelAssetPath:MODELS+"object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite"},runningMode:"VIDEO",scoreThreshold:.4,maxResults:5});
+    draw();
+  }catch(e){fail(e)}
+};
 render();
