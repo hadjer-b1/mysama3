@@ -1,0 +1,12 @@
+# Tasks
+- [x] Project shell
+- [x] Arabic/English switch, RTL/LTR, persistence (desktop Chromium only)
+- [ ] HTTPS deploy
+- [ ] Phone camera and microphone
+- [ ] Each model loads on the phone (record time, size, crashes)
+- [ ] YAMNet labels confirmed and sounds tested (code written, untested)
+- [ ] Object detection, QR, overlays
+- [ ] Enrollment, matching, thresholds
+- [ ] Transcription, inbox, retention
+- [ ] Privacy, terms, cookies and refund pages; contact details; legal review (Law 18-07 / 25-11)
+- [ ] Two full demo runs and backup video

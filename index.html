@@ -1,0 +1,16 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Mysama3</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Mysama3</h1><button id="lang" lang="ar">العربية</button></header>
+<main>
+<p data-i="intro"></p><p class="warn" data-i="safety"></p>
+<section><h2 data-i="listen"></h2><p data-i="micWhy"></p>
+<button id="start" data-i="start"></button> <button id="stop" data-i="stop" disabled></button>
+<p id="rec" class="rec" hidden data-i="listening"></p>
+<p id="alert" role="alert"></p><p><span data-i="raw"></span> <bdi id="raw" dir="ltr"></bdi></p></section>
+<section><h2 data-i="camera"></h2><p data-i="camWhy"></p>
+<button id="cam" data-i="testCam"></button><video id="video" playsinline muted hidden></video></section>
+<section><h2 data-i="models"></h2><p data-i="download"></p>
+<div class="row"><button data-m="yamnet">YAMNet</button><button data-m="detector">EfficientDet</button><button data-m="whisper">Whisper tiny</button><button data-m="wavlm">WavLM</button></div>
+<p id="status" role="status"></p><pre id="log" dir="ltr"></pre></section>
+<p data-i="privacy"></p>
+</main><script type="module" src="js/app.js"></script></body></html>
