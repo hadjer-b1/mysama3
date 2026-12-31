@@ -54,7 +54,15 @@ export const dict={
   "micOn": "Listening. Tap to stop",
   "ready": "Get ready",
   "allReady": "All models loaded",
-  "close": "Close"
+  "close": "Close",
+  "startLive": "Start",
+  "stopLive": "Stop",
+  "capStart": "Caption speech",
+  "capStop": "Done speaking",
+  "heardSpeech": "Someone is speaking",
+  "heardSilence": "Quiet",
+  "heardMusic": "Music",
+  "noObject": "No known object in view"
  },
  "ar": {
   "navHome": "الرئيسية",
@@ -111,6 +119,14 @@ export const dict={
   "micOn": "يستمع. اضغط للإيقاف",
   "ready": "تجهيز التطبيق",
   "allReady": "اكتمل تحميل النماذج",
-  "close": "إغلاق"
+  "close": "إغلاق",
+  "startLive": "ابدأ",
+  "stopLive": "إيقاف",
+  "capStart": "اكتب الكلام",
+  "capStop": "انتهيت من الكلام",
+  "heardSpeech": "هناك من يتكلم",
+  "heardSilence": "هدوء",
+  "heardMusic": "موسيقى",
+  "noObject": "لا يوجد شيء معروف في الصورة"
  }
 };

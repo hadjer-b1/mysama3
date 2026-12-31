@@ -1167,3 +1167,11 @@ html[dir="rtl"] .footer-divider {
 select{min-height:44px;font:inherit;padding-inline:8px}
 #big{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#0b0c0e;color:#fff;border:12px solid #ffb45c}
 #bigText{font-size:32px;font-weight:700}
+.camera-frame{height:65vh;min-height:360px}
+#heard,#caption{position:absolute;left:8px;right:8px;z-index:4;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.8);color:#fff;text-align:center;font-weight:700}
+#heard{top:8px;font-size:28px}
+#caption{bottom:8px;font-size:24px;max-height:45%;overflow:auto}
+#heard:empty,#caption:empty{display:none}
+.live-controls{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.live-controls button{flex:1;min-height:56px;font-size:18px}
+@media(max-width:720px){.page-heading,.sidebar-bottom{display:none}}

@@ -4,6 +4,8 @@ const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)
 const CDN="https://cdn.jsdelivr.net/npm/@mediapipe/", MODELS="https://storage.googleapis.com/mediapipe-models/";
 let lang="en", mic, cam, classifier, detector, worker, recording=null, listening=false, lastHit="", lastAt=0;
 const events=[];
+let alertUntil=0;
+const common={Speech:"heardSpeech",Silence:"heardSilence",Music:"heardMusic"};
 try{if(localStorage.getItem("lang")==="ar")lang="ar"}catch{}
 const t=k=>dict[lang][k]??k;
 
@@ -38,15 +40,18 @@ async function openMic(){
   node.port.onmessage=({data})=>{
     if(recording){recording.push(data); if(recording.length>=300) finishTalk()}
     for(const s of data){
-      buf[n++]=s; if(n<buf.length) continue; n=0;
-      if(!listening||!classifier) continue;
+      // overlapping windows: a short knock is not split between two of them
+      buf[n++]=s; if(n<buf.length) continue;
+      if(!listening||!classifier){n=0;continue}
       const cats=classifier.classify(buf,ctx.sampleRate)[0]?.classifications[0].categories??[];
       $("raw").textContent=cats[0]?`${cats[0].categoryName} ${cats[0].score.toFixed(2)}`:"";
       const hit=smooth(cats);
+      if(Date.now()>alertUntil) $("heard").textContent=cats[0]?t(common[cats[0].categoryName]??cats[0].categoryName):"";
+      buf.copyWithin(0,4000); n=11600;
       if(hit&&(hit!==lastHit||Date.now()-lastAt>5000)){
         lastHit=hit;lastAt=Date.now();
         events.unshift({key:hit,time:new Date().toLocaleTimeString()});events.length=Math.min(events.length,5);
-        render();bigAlert(hit);
+        render();alertUntil=Date.now()+4000;$("heard").textContent=t(hit);bigAlert(hit);
       }
     }
   };
@@ -68,6 +73,7 @@ function speechWorker(){
     if(data.error) return broke(data.error);
     if(data.ready){readyWait?.resolve();readyWait=null;return}
     done(); $("talkStatus").textContent=data.text?"":t("empty");
+    $("caption").textContent=data.text||t("empty");
     if(data.text) $("transcripts").prepend(Object.assign(document.createElement("li"),{dir:"auto",textContent:data.text}));
   };
   return worker;
@@ -106,18 +112,19 @@ async function finishTalk(){
   if(!listening) closeMic();
   const audio=new Float32Array(parts.length*1600); parts.forEach((p,i)=>audio.set(p,i*1600));
   if(!audio.length) return;
-  $("talk").disabled=true; $("talkStatus").textContent=t("working");
+  $("talk").disabled=true; $("talkStatus").textContent=$("caption").textContent=t("working");
+  setCap("capStart");
   speechWorker().postMessage({audio,language:$("speech").value},[audio.buffer]);
 }
 $("talk").onclick=async()=>{
   if(recording) return finishTalk();
-  try{await openMic();recording=[];$("talk").dataset.i18n="stopTalk";$("talk").textContent=t("stopTalk");$("talkStatus").textContent="●"}catch(e){fail(e)}
+  try{await openMic();recording=[];$("talk").dataset.i18n="stopTalk";$("talk").textContent=t("stopTalk");$("talkStatus").textContent=$("caption").textContent="●";setCap("capStop")}catch(e){fail(e)}
 };
 
 function draw(){
   if(!cam) return;
   const v=$("camera"), c=$("boxes"), g=c.getContext("2d");
-  if(v.videoWidth&&detector){
+  if(v.videoWidth&&detector) try{
     c.width=v.videoWidth;c.height=v.videoHeight;
     const found=detector.detectForVideo(v,performance.now()).detections;
     g.lineWidth=4;g.strokeStyle=g.fillStyle="#ffb45c";g.font=`${Math.round(c.width/22)}px sans-serif`;g.direction=document.documentElement.dir;
@@ -125,8 +132,8 @@ function draw(){
       g.strokeRect(b.originX,b.originY,b.width,b.height);
       g.fillText(t(k.categoryName),b.originX+(lang==="ar"?b.width-8:8),b.originY+c.width/18);
     }
-    $("seen").textContent=found.map(d=>t(d.categories[0].categoryName)).join(", ")||"…";
-  }
+    $("seen").textContent=found.map(d=>t(d.categories[0].categoryName)).join(", ")||t("noObject");
+  } catch(e){$("seen").textContent=`${t("failed")} ${e.message}`}
   setTimeout(draw,300);
 }
 $("cameraBtn").onclick=async()=>{
@@ -138,5 +145,15 @@ $("cameraBtn").onclick=async()=>{
     await loadVision();
     draw();
   }catch(e){fail(e)}
+};
+const setCap=k=>{$("cap").dataset.i18n=k;$("cap").textContent=t(k)};
+$("cap").onclick=()=>$("talk").onclick();
+$("live").onclick=async()=>{
+  const on=!(listening||cam); $("live").disabled=true;
+  if(listening!==on) await $("micBtn").onclick();
+  if(!!cam!==on) await $("cameraBtn").onclick();
+  const k=listening||cam?"stopLive":"startLive"; $("live").dataset.i18n=k; $("live").textContent=t(k);
+  if(!on) $("heard").textContent=$("caption").textContent="";
+  $("live").disabled=false;
 };
 render();

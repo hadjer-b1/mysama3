@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#0B0C0E" />
     <meta
       name="description"
-      content="Mysama3, a bilingual visual accessibility assistant."
+      content="Myhear, a bilingual visual accessibility assistant."
     />
-    <title>Mysama3 | See. Hear. Understand.</title>
+    <title>Myhear | See. Hear. Understand.</title>
     <link rel="stylesheet" href="style.css" />
   </head>
 
@@ -16,11 +16,11 @@
     <div class="app-shell">
       <!-- SIDEBAR -->
       <aside class="sidebar">
-        <a class="brand" href="#" aria-label="Mysama3 home">
+        <a class="brand" href="#" aria-label="Myhear home">
           <span class="brand-symbol" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
           </span>
-          <span class="brand-name">Mysama3</span>
+          <span class="brand-name">Myhear</span>
         </a>
 
         <nav class="main-nav" aria-label="Main navigation">
@@ -92,8 +92,16 @@
 
         <!-- HOME PAGE -->
         <section class="page active" id="page-home">
-          <p><button id="ready" class="button-primary" type="button" data-i18n="ready"></button> <span id="readyStatus" role="status"></span></p>
-<div class="dashboard-grid">
+          <p>
+            <button
+              id="ready"
+              class="button-primary"
+              type="button"
+              data-i18n="ready"
+            ></button>
+            <span id="readyStatus" role="status"></span>
+          </p>
+          <div class="dashboard-grid">
             <!-- CAMERA PANEL -->
             <section class="panel camera-panel">
               <div class="panel-heading">
@@ -112,6 +120,8 @@
               <div class="camera-frame">
                 <video id="camera" autoplay playsinline muted></video
                 ><canvas id="boxes"></canvas>
+                <div id="heard" role="status" dir="auto"></div>
+                <div id="caption" aria-live="polite" dir="auto"></div>
 
                 <div id="cameraPlaceholder" class="camera-placeholder">
                   <div class="placeholder-symbol">⌗</div>
@@ -137,7 +147,28 @@
                 </div>
               </div>
 
-              <div class="camera-controls">
+              <div class="live-controls">
+                <button
+                  id="live"
+                  class="button-primary"
+                  type="button"
+                  data-i18n="startLive"
+                ></button
+                ><button
+                  id="cap"
+                  class="button-secondary"
+                  type="button"
+                  data-i18n="capStart"
+                ></button
+                ><label
+                  ><span data-i18n="speechLang"></span>
+                  <select id="speech" class="button-secondary">
+                    <option value="english">English</option>
+                    <option value="arabic">العربية</option>
+                  </select></label
+                >
+              </div>
+              <div class="camera-controls" hidden>
                 <button id="cameraBtn" class="button-primary" type="button">
                   <span>▣</span>
                   <span data-i18n="cameraBtn">Enable camera</span>
@@ -168,7 +199,7 @@
             <!-- RIGHT COLUMN -->
             <div class="right-column">
               <!-- SOUND AWARENESS -->
-              <section class="panel sound-panel">
+              <section class="panel sound-panel" hidden>
                 <div class="panel-heading">
                   <div class="panel-title">
                     <span class="panel-icon orange">≋</span>
@@ -222,13 +253,7 @@
           </div>
           <div class="panel empty-page-panel">
             <p data-i18n="talkHelp"></p>
-            <label
-              ><span data-i18n="speechLang"></span>
-              <select id="speech">
-                <option value="english">English</option>
-                <option value="arabic">العربية</option>
-              </select></label
-            >
+
             <button
               id="talk"
               class="button-primary"
@@ -294,14 +319,24 @@
         <footer class="app-footer">
           <span class="footer-info">ⓘ</span>
           <p data-i18n="footer">
-            Mysama3 is an experimental accessibility prototype, not a safety
+            Myhear is an experimental accessibility prototype, not a safety
             device.
           </p>
+          <p dir="ltr">v3</p>
         </footer>
       </main>
     </div>
 
-    <div id="big" role="alertdialog" aria-labelledby="bigText" hidden><p id="bigText"></p><p data-i18n="unknownSource"></p><button id="bigClose" class="button-primary" type="button" data-i18n="close"></button></div>
-  <script type="module" src="js/app.js"></script>
+    <div id="big" role="alertdialog" aria-labelledby="bigText" hidden>
+      <p id="bigText"></p>
+      <p data-i18n="unknownSource"></p>
+      <button
+        id="bigClose"
+        class="button-primary"
+        type="button"
+        data-i18n="close"
+      ></button>
+    </div>
+    <script type="module" src="js/app.js"></script>
   </body>
 </html>

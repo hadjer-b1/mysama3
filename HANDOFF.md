@@ -4,7 +4,7 @@ New dark design (Arabic/English), sound alerts incl. knock and bell, push-to-tal
 ## Tested
 npm test, syntax check, headless Chromium at 390 px (Arabic layout, navigation). Owner reported YAMNet labels appear on her device (earlier build).
 ## Not tested
-Real models, phone and deploy are untested. Ready button, full-screen alert, speech and box wiring passed in Chromium with stand-in models.
+v3 large live screen (sound and caption over camera, Start, Caption speech) passed in Chromium with stand-in models and a fake camera. Real models and phone behaviour are NOT verified. Knock threshold 0.1 is uncalibrated.
 ## Unresolved
 GitHub Pages run stuck queued. Speaker recognition, inbox storage and deletion, QR tags, legal pages not built. Model test buttons removed from the UI.
 ## Commands
