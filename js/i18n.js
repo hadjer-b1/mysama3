@@ -49,7 +49,9 @@ export const dict={
   "baby": "Baby-cry-like sound heard",
   "whistle": "Whistle-like sound heard",
   "person": "Person",
-  "cell phone": "Phone"
+  "cell phone": "Phone",
+  "loading": "Loading, please wait",
+"micOn": "Listening. Tap to stop",
  },
  "ar": {
   "navHome": "الرئيسية",
@@ -101,6 +103,9 @@ export const dict={
   "baby": "سُمع صوت يشبه بكاء رضيع",
   "whistle": "سُمع صوت يشبه الصفير",
   "person": "شخص",
-  "cell phone": "هاتف"
+  "cell phone": "هاتف",
+  "loading": "جارٍ التحميل، انتظر",
+"micOn": "يستمع. اضغط للإيقاف",
+
  }
 };

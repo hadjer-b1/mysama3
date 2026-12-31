@@ -20,7 +20,7 @@ all("[data-page]").forEach(b=>b.onclick=()=>{
   all(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+b.dataset.page));
   all(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===b.dataset.page));
 });
-const fail=e=>{console.error(e);$("permissionStatus").textContent=$("talkStatus").textContent=`${t("failed")} ${e.name??""}`};
+const fail=e=>{console.error(e);$("permissionStatus").textContent=$("talkStatus").textContent=`${t("failed")} ${e.message??e}`};
 
 async function mediaPipe(kind,options){
   const lib=await import(`${CDN}tasks-${kind}@1.4.0/+esm`);
@@ -56,12 +56,16 @@ async function openMic(){
 function closeMic(){mic?.stream.getTracks().forEach(x=>x.stop());mic?.ctx.close();mic=null}
 
 $("micBtn").onclick=async()=>{
-  if(listening){listening=false;if(!recording)closeMic();$("micBtn").classList.remove("active");$("raw").textContent="";return}
+  const btn=$("micBtn"), label=btn.querySelector("[data-i18n]");
+  const set=k=>{label.dataset.i18n=k;label.textContent=t(k)};
+  if(listening){listening=false;if(!recording)closeMic();set("micBtn");$("raw").textContent="";return}
+  btn.disabled=true; set("loading");
   try{
     await openMic();
     classifier??=await mediaPipe("audio",{baseOptions:{modelAssetPath:MODELS+"audio_classifier/yamnet/float32/1/yamnet.tflite"}});
-    listening=true;$("micBtn").classList.add("active");
-  }catch(e){closeMic();fail(e)}
+    listening=true; set("micOn");
+  }catch(e){closeMic();set("micBtn");fail(e)}
+  btn.disabled=false;
 };
 
 async function finishTalk(){

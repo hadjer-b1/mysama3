@@ -1,254 +1,305 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" dir="ltr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0B0C0E">
-  <meta name="description" content="Mysama3, a bilingual visual accessibility assistant.">
-  <title>Mysama3 | See. Hear. Understand.</title>
-  <link rel="stylesheet" href="style.css">
-</head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0C0E" />
+    <meta
+      name="description"
+      content="Mysama3, a bilingual visual accessibility assistant."
+    />
+    <title>Mysama3 | See. Hear. Understand.</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
 
-<body>
-  <div class="app-shell">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Mysama3 home">
-        <span class="brand-symbol" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
-        </span>
-        <span class="brand-name">Mysama3</span>
-      </a>
-
-      <nav class="main-nav" aria-label="Main navigation">
-        <button class="nav-item active" data-page="home">
-          <span class="nav-icon">⌂</span>
-          <span class="nav-label">
-            <span data-i18n="navHome">Home</span>
+  <body>
+    <div class="app-shell">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Mysama3 home">
+          <span class="brand-symbol" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
           </span>
-        </button>
+          <span class="brand-name">Mysama3</span>
+        </a>
 
-        <button class="nav-item" data-page="messages">
-          <span class="nav-icon">▤</span>
-          <span class="nav-label">
-            <span data-i18n="navMessages">Messages</span>
-          </span>
-        </button>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-page="home">
+            <span class="nav-icon">⌂</span>
+            <span class="nav-label">
+              <span data-i18n="navHome">Home</span>
+            </span>
+          </button>
 
-        <button class="nav-item" data-page="speakers">
-          <span class="nav-icon">♧</span>
-          <span class="nav-label">
-            <span data-i18n="navSpeakers">Speakers</span>
-          </span>
-        </button>
+          <button class="nav-item" data-page="messages">
+            <span class="nav-icon">▤</span>
+            <span class="nav-label">
+              <span data-i18n="navMessages">Messages</span>
+            </span>
+          </button>
 
-        <button class="nav-item" data-page="settings">
-          <span class="nav-icon">⚙</span>
-          <span class="nav-label">
-            <span data-i18n="navSettings">Settings</span>
-          </span>
-        </button>
-      </nav>
+          <button class="nav-item" data-page="speakers">
+            <span class="nav-icon">♧</span>
+            <span class="nav-label">
+              <span data-i18n="navSpeakers">Speakers</span>
+            </span>
+          </button>
 
-      <div class="sidebar-bottom">
-        <div class="sidebar-wave" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span>
-        </div>
-        <p class="sidebar-motto">SEE MORE.<br>HEAR MORE.</p>
-      </div>
-    </aside>
+          <button class="nav-item" data-page="settings">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-label">
+              <span data-i18n="navSettings">Settings</span>
+            </span>
+          </button>
+        </nav>
 
-    <!-- MAIN APPLICATION -->
-    <main class="main-content">
-
-      <header class="topbar">
-        <div class="page-heading">
-          <p class="eyebrow" data-i18n="eyebrow">ACCESSIBILITY ASSISTANT</p>
-          <h1 id="pageTitle" data-i18n="welcomeTitle">Understand your environment</h1>
-          <p id="pageSubtitle" data-i18n="welcomeSubtitle">
-            From sounds to visual context. Stay aware of what happens around you.
-          </p>
-        </div>
-
-        <div class="topbar-actions">
-          <div class="language-switch" aria-label="Language selection">
-            <button id="languageBtn" type="button">العربية</button>
+        <div class="sidebar-bottom">
+          <div class="sidebar-wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span> <span></span
+            ><span></span><span></span><span></span>
           </div>
-          <button class="settings-shortcut" data-page="settings"
-                  aria-label="Settings">⚙</button>
+          <p class="sidebar-motto">SEE MORE.<br />HEAR MORE.</p>
         </div>
-      </header>
+      </aside>
 
-      <!-- HOME PAGE -->
-      <section class="page active" id="page-home">
-
-        <div class="dashboard-grid">
-
-          <!-- CAMERA PANEL -->
-          <section class="panel camera-panel">
-            <div class="panel-heading">
-              <div class="panel-title">
-                <span class="panel-icon">▣</span>
-                <h2 data-i18n="cameraTitle">Camera View</h2>
-              </div>
-              <span class="system-status">
-                <span class="status-indicator" id="cameraStatusDot"></span>
-                <span id="cameraStatusText" data-i18n="cameraInactive">Inactive</span>
-              </span>
-            </div>
-
-            <div class="camera-frame">
-              <video id="camera" autoplay playsinline muted></video><canvas id="boxes"></canvas>
-
-              <div id="cameraPlaceholder" class="camera-placeholder">
-                <div class="placeholder-symbol">⌗</div>
-                <h3 data-i18n="cameraEmptyTitle">Your environment starts here</h3>
-                <p data-i18n="cameraPlaceholder">
-                  Enable your camera to display your visual environment.
-                </p>
-              </div>
-
-              <div class="camera-corners" aria-hidden="true">
-                <span></span><span></span><span></span><span></span>
-              </div>
-
-              <div class="camera-overlay-label" id="cameraOverlayLabel" hidden>
-                <span class="overlay-dot"></span>
-                <span id="seen"></span>
-              </div>
-            </div>
-
-            <div class="camera-controls">
-              <button id="cameraBtn" class="button-primary" type="button">
-                <span>▣</span>
-                <span data-i18n="cameraBtn">Enable camera</span>
-              </button>
-
-              <button id="micBtn" class="button-secondary" type="button">
-                <span>♩</span>
-                <span data-i18n="micBtn">Allow microphone</span>
-              </button>
-
-              <div class="privacy-note">
-                <span>ⓘ</span>
-                <span data-i18n="privacyShort">Your privacy matters</span>
-              </div>
-            </div>
-
-            <p id="permissionStatus" class="permission-status"
-               aria-live="polite" data-i18n="permissionHint">
-              Camera and microphone access are optional and require your permission.
+      <!-- MAIN APPLICATION -->
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-heading">
+            <p class="eyebrow" data-i18n="eyebrow">ACCESSIBILITY ASSISTANT</p>
+            <h1 id="pageTitle" data-i18n="welcomeTitle">
+              Understand your environment
+            </h1>
+            <p id="pageSubtitle" data-i18n="welcomeSubtitle">
+              From sounds to visual context. Stay aware of what happens around
+              you.
             </p>
-          </section>
+          </div>
 
-          <!-- RIGHT COLUMN -->
-          <div class="right-column">
-
-            <!-- SOUND AWARENESS -->
-            <section class="panel sound-panel">
-              <div class="panel-heading">
-                <div class="panel-title">
-                  <span class="panel-icon orange">≋</span>
-                  <h2 data-i18n="soundTitle">Sound Awareness</h2>
-                </div>
-                <span class="model-state" id="raw" dir="ltr"></span>
-              </div>
-
-              <div class="sound-visual" aria-hidden="true">
-                <span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span>
-              </div>
-
-              <div class="empty-event">
-                <span class="event-symbol">◉</span>
-                <div>
-                  <strong id="alert" role="alert" data-i18n="noSoundTitle">No sound events yet</strong>
-                  <p data-i18n="noSoundDesc">
-                    Detected environmental sounds will appear here.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <!-- RECENT ACTIVITY -->
-            <section class="panel activity-panel">
-              <div class="panel-heading">
-                <h2 data-i18n="activityTitle">Recent Activity</h2>
-              </div>
-
-              <ul id="events"></ul>
-</section>
-</div></div></section>
-<!-- MESSAGES PAGE -->
-      <section class="page" id="page-messages">
-        <div class="page-intro">
-          <span class="eyebrow" data-i18n="communicationEyebrow">COMMUNICATION</span>
-          <h2 data-i18n="messagesPageTitle">Messages</h2>
-          <p data-i18n="messagesPageDesc">
-            Your conversations, made readable.
-          </p>
-        </div>
-        <div class="panel empty-page-panel">
-          <p data-i18n="talkHelp"></p>
-<label><span data-i18n="speechLang"></span> <select id="speech"><option value="english">English</option><option value="arabic">العربية</option></select></label>
-<button id="talk" class="button-primary" type="button" data-i18n="talk"></button>
-<p id="talkStatus" role="status"></p><ul id="transcripts"></ul></div></section>
-<!-- SPEAKERS PAGE -->
-      <section class="page" id="page-speakers">
-        <div class="page-intro">
-          <span class="eyebrow" data-i18n="voiceEyebrow">VOICE MANAGEMENT</span>
-          <h2 data-i18n="speakersPageTitle">Familiar Voices</h2>
-          <p data-i18n="speakersPageDesc">
-            Manage voice profiles with consent and privacy in mind.
-          </p>
-        </div>
-        <div class="panel empty-page-panel">
-          <span class="large-empty-icon">♧</span>
-          <h3 data-i18n="speakersEmptyTitle">No voice profiles yet</h3>
-          <p data-i18n="speakersEmptyDesc">
-            Voice enrollment will become available when speaker recognition is connected.
-          </p>
-          
-        </div>
-      </section>
-
-      <!-- SETTINGS PAGE -->
-      <section class="page" id="page-settings">
-        <div class="page-intro">
-          <span class="eyebrow" data-i18n="settingsEyebrow">YOUR EXPERIENCE</span>
-          <h2 data-i18n="settingsPageTitle">Settings</h2>
-          <p data-i18n="settingsPageDesc">Manage your preferences and privacy.</p>
-        </div>
-
-        <div class="panel settings-panel">
-          <div class="setting-row">
-            <div>
-              <strong data-i18n="languageSetting">Interface language</strong>
-              <p data-i18n="languageSettingDesc">Choose your preferred language.</p>
+          <div class="topbar-actions">
+            <div class="language-switch" aria-label="Language selection">
+              <button id="languageBtn" type="button">العربية</button>
             </div>
-            <button id="settingsLanguageBtn" class="button-secondary" type="button">
-              العربية
+            <button
+              class="settings-shortcut"
+              data-page="settings"
+              aria-label="Settings"
+            >
+              ⚙
             </button>
           </div>
+        </header>
 
-          </div></section>
-<!-- FOOTER -->
-      <footer class="app-footer">
-        <span class="footer-info">ⓘ</span>
-        <p data-i18n="footer">
-          Mysama3 is an experimental accessibility prototype, not a safety device.
-        </p>
+        <!-- HOME PAGE -->
+        <section class="page active" id="page-home">
+          <div class="dashboard-grid">
+            <!-- CAMERA PANEL -->
+            <section class="panel camera-panel">
+              <div class="panel-heading">
+                <div class="panel-title">
+                  <span class="panel-icon">▣</span>
+                  <h2 data-i18n="cameraTitle">Camera View</h2>
+                </div>
+                <span class="system-status">
+                  <span class="status-indicator" id="cameraStatusDot"></span>
+                  <span id="cameraStatusText" data-i18n="cameraInactive"
+                    >Inactive</span
+                  >
+                </span>
+              </div>
+
+              <div class="camera-frame">
+                <video id="camera" autoplay playsinline muted></video
+                ><canvas id="boxes"></canvas>
+
+                <div id="cameraPlaceholder" class="camera-placeholder">
+                  <div class="placeholder-symbol">⌗</div>
+                  <h3 data-i18n="cameraEmptyTitle">
+                    Your environment starts here
+                  </h3>
+                  <p data-i18n="cameraPlaceholder">
+                    Enable your camera to display your visual environment.
+                  </p>
+                </div>
+
+                <div class="camera-corners" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+
+                <div
+                  class="camera-overlay-label"
+                  id="cameraOverlayLabel"
+                  hidden
+                >
+                  <span class="overlay-dot"></span>
+                  <span id="seen"></span>
+                </div>
+              </div>
+
+              <div class="camera-controls">
+                <button id="cameraBtn" class="button-primary" type="button">
+                  <span>▣</span>
+                  <span data-i18n="cameraBtn">Enable camera</span>
+                </button>
+
+                <button id="micBtn" class="button-secondary" type="button">
+                  <span>♩</span>
+                  <span data-i18n="micBtn">Allow microphone</span>
+                </button>
+
+                <div class="privacy-note">
+                  <span>ⓘ</span>
+                  <span data-i18n="privacyShort">Your privacy matters</span>
+                </div>
+              </div>
+
+              <p
+                id="permissionStatus"
+                class="permission-status"
+                aria-live="polite"
+                data-i18n="permissionHint"
+              >
+                Camera and microphone access are optional and require your
+                permission.
+              </p>
+            </section>
+
+            <!-- RIGHT COLUMN -->
+            <div class="right-column">
+              <!-- SOUND AWARENESS -->
+              <section class="panel sound-panel">
+                <div class="panel-heading">
+                  <div class="panel-title">
+                    <span class="panel-icon orange">≋</span>
+                    <h2 data-i18n="soundTitle">Sound Awareness</h2>
+                  </div>
+                  <span class="model-state" id="raw" dir="ltr"></span>
+                </div>
+
+                <div class="sound-visual" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                </div>
+
+                <div class="empty-event">
+                  <span class="event-symbol">◉</span>
+                  <div>
+                    <strong id="alert" role="alert" data-i18n="noSoundTitle"
+                      >No sound events yet</strong
+                    >
+                    <p data-i18n="noSoundDesc">
+                      Detected environmental sounds will appear here.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- RECENT ACTIVITY -->
+              <section class="panel activity-panel">
+                <div class="panel-heading">
+                  <h2 data-i18n="activityTitle">Recent Activity</h2>
+                </div>
+
+                <ul id="events"></ul>
+              </section>
+            </div>
+          </div>
+        </section>
+        <!-- MESSAGES PAGE -->
+        <section class="page" id="page-messages">
+          <div class="page-intro">
+            <span class="eyebrow" data-i18n="communicationEyebrow"
+              >COMMUNICATION</span
+            >
+            <h2 data-i18n="messagesPageTitle">Messages</h2>
+            <p data-i18n="messagesPageDesc">
+              Your conversations, made readable.
+            </p>
+          </div>
+          <div class="panel empty-page-panel">
+            <p data-i18n="talkHelp"></p>
+            <label
+              ><span data-i18n="speechLang"></span>
+              <select id="speech">
+                <option value="english">English</option>
+                <option value="arabic">العربية</option>
+              </select></label
+            >
+            <button
+              id="talk"
+              class="button-primary"
+              type="button"
+              data-i18n="talk"
+            ></button>
+            <p id="talkStatus" role="status"></p>
+            <ul id="transcripts"></ul>
+          </div>
+        </section>
+        <!-- SPEAKERS PAGE -->
+        <section class="page" id="page-speakers">
+          <div class="page-intro">
+            <span class="eyebrow" data-i18n="voiceEyebrow"
+              >VOICE MANAGEMENT</span
+            >
+            <h2 data-i18n="speakersPageTitle">Familiar Voices</h2>
+            <p data-i18n="speakersPageDesc">
+              Manage voice profiles with consent and privacy in mind.
+            </p>
+          </div>
+          <div class="panel empty-page-panel">
+            <span class="large-empty-icon">♧</span>
+            <h3 data-i18n="speakersEmptyTitle">No voice profiles yet</h3>
+            <p data-i18n="speakersEmptyDesc">
+              Voice enrollment will become available when speaker recognition is
+              connected.
+            </p>
+          </div>
+        </section>
+
+        <!-- SETTINGS PAGE -->
+        <section class="page" id="page-settings">
+          <div class="page-intro">
+            <span class="eyebrow" data-i18n="settingsEyebrow"
+              >YOUR EXPERIENCE</span
+            >
+            <h2 data-i18n="settingsPageTitle">Settings</h2>
+            <p data-i18n="settingsPageDesc">
+              Manage your preferences and privacy.
+            </p>
+          </div>
+
+          <div class="panel settings-panel">
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="languageSetting">Interface language</strong>
+                <p data-i18n="languageSettingDesc">
+                  Choose your preferred language.
+                </p>
+              </div>
+              <button
+                id="settingsLanguageBtn"
+                class="button-secondary"
+                type="button"
+              >
+                العربية
+              </button>
+            </div>
+          </div>
+        </section>
+        <!-- FOOTER -->
+        <footer class="app-footer">
+          <span class="footer-info">ⓘ</span>
+          <p data-i18n="footer">
+            Mysama3 is an experimental accessibility prototype, not a safety
+            device.
+          </p>
         </footer>
+      </main>
+    </div>
 
-    </main>
-  </div>
-
-  <script type="module" src="js/app.js"></script>
-</body>
+    <script type="module" src="js/app.js"></script>
+  </body>
 </html>
