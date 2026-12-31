@@ -46,7 +46,7 @@ async function openMic(){
       if(hit&&(hit!==lastHit||Date.now()-lastAt>5000)){
         lastHit=hit;lastAt=Date.now();
         events.unshift({key:hit,time:new Date().toLocaleTimeString()});events.length=Math.min(events.length,5);
-        render();navigator.vibrate?.(300);
+        render();bigAlert(hit);
       }
     }
   };
@@ -55,16 +55,49 @@ async function openMic(){
 }
 function closeMic(){mic?.stream.getTracks().forEach(x=>x.stop());mic?.ctx.close();mic=null}
 
+let soundLoad, visionLoad, readyWait;
+const loadSound=()=>soundLoad??=mediaPipe("audio",{baseOptions:{modelAssetPath:MODELS+"audio_classifier/yamnet/float32/1/yamnet.tflite"}}).then(m=>classifier=m).catch(e=>{soundLoad=null;throw e});
+const loadVision=()=>visionLoad??=mediaPipe("vision",{baseOptions:{modelAssetPath:MODELS+"object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite"},runningMode:"VIDEO",scoreThreshold:.4,maxResults:5}).then(m=>detector=m).catch(e=>{visionLoad=null;throw e});
+function speechWorker(){
+  if(worker) return worker;
+  worker=new Worker("js/worker.js",{type:"module"});
+  const done=()=>$("talk").disabled=false;
+  const broke=e=>{done();if(readyWait){readyWait.reject(e);readyWait=null}else fail(e)};
+  worker.onerror=e=>{worker=null;broke(e)};
+  worker.onmessage=({data})=>{
+    if(data.error) return broke(data.error);
+    if(data.ready){readyWait?.resolve();readyWait=null;return}
+    done(); $("talkStatus").textContent=data.text?"":t("empty");
+    if(data.text) $("transcripts").prepend(Object.assign(document.createElement("li"),{dir:"auto",textContent:data.text}));
+  };
+  return worker;
+}
+const loadSpeech=()=>new Promise((resolve,reject)=>{readyWait={resolve,reject};speechWorker().postMessage({warm:true})});
+
+$("ready").onclick=async()=>{
+  const out=$("readyStatus"); $("ready").disabled=true; let step=0;
+  try{
+    for(const load of [loadSound,loadVision,loadSpeech]){out.textContent=`${t("loading")} ${++step}/3`;await load()}
+    out.textContent=t("allReady");
+  }catch(e){out.textContent=`${t("failed")} ${step}/3`;fail(e)}
+  $("ready").disabled=false;
+};
+
+let bigTimer;
+function bigAlert(key){
+  $("bigText").dataset.i18n=key; $("bigText").textContent=t(key); $("big").hidden=false;
+  clearTimeout(bigTimer); bigTimer=setTimeout(()=>$("big").hidden=true,6000);
+  navigator.vibrate?.([400,150,400]);
+}
+$("bigClose").onclick=()=>$("big").hidden=true;
+
 $("micBtn").onclick=async()=>{
   const btn=$("micBtn"), label=btn.querySelector("[data-i18n]");
   const set=k=>{label.dataset.i18n=k;label.textContent=t(k)};
   if(listening){listening=false;if(!recording)closeMic();set("micBtn");$("raw").textContent="";return}
   btn.disabled=true; set("loading");
-  try{
-    await openMic();
-    classifier??=await mediaPipe("audio",{baseOptions:{modelAssetPath:MODELS+"audio_classifier/yamnet/float32/1/yamnet.tflite"}});
-    listening=true; set("micOn");
-  }catch(e){closeMic();set("micBtn");fail(e)}
+  try{await openMic();await loadSound();listening=true;set("micOn")}
+  catch(e){closeMic();set("micBtn");fail(e)}
   btn.disabled=false;
 };
 
@@ -74,15 +107,7 @@ async function finishTalk(){
   const audio=new Float32Array(parts.length*1600); parts.forEach((p,i)=>audio.set(p,i*1600));
   if(!audio.length) return;
   $("talk").disabled=true; $("talkStatus").textContent=t("working");
-  worker??=new Worker("js/worker.js",{type:"module"});
-  const done=()=>$("talk").disabled=false;
-  worker.onerror=e=>{done();worker=null;fail(e)};
-  worker.onmessage=({data})=>{
-    done(); if(data.error) return fail(data.error);
-    $("talkStatus").textContent=data.text?"":t("empty");
-    if(data.text) $("transcripts").prepend(Object.assign(document.createElement("li"),{dir:"auto",textContent:data.text}));
-  };
-  worker.postMessage({audio,language:$("speech").value},[audio.buffer]);
+  speechWorker().postMessage({audio,language:$("speech").value},[audio.buffer]);
 }
 $("talk").onclick=async()=>{
   if(recording) return finishTalk();
@@ -110,7 +135,7 @@ $("cameraBtn").onclick=async()=>{
   try{
     cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
     v.srcObject=cam;await v.play();show(true);
-    detector??=await mediaPipe("vision",{baseOptions:{modelAssetPath:MODELS+"object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite"},runningMode:"VIDEO",scoreThreshold:.4,maxResults:5});
+    await loadVision();
     draw();
   }catch(e){fail(e)}
 };

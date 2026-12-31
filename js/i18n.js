@@ -50,8 +50,11 @@ export const dict={
   "whistle": "Whistle-like sound heard",
   "person": "Person",
   "cell phone": "Phone",
-  "loading": "Loading, please wait",
-"micOn": "Listening. Tap to stop",
+  "loading": "Loading",
+  "micOn": "Listening. Tap to stop",
+  "ready": "Get ready",
+  "allReady": "All models loaded",
+  "close": "Close"
  },
  "ar": {
   "navHome": "الرئيسية",
@@ -104,8 +107,10 @@ export const dict={
   "whistle": "سُمع صوت يشبه الصفير",
   "person": "شخص",
   "cell phone": "هاتف",
-  "loading": "جارٍ التحميل، انتظر",
-"micOn": "يستمع. اضغط للإيقاف",
-
+  "loading": "جارٍ التحميل",
+  "micOn": "يستمع. اضغط للإيقاف",
+  "ready": "تجهيز التطبيق",
+  "allReady": "اكتمل تحميل النماذج",
+  "close": "إغلاق"
  }
 };

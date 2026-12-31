@@ -1,9 +1,11 @@
 import {pipeline} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 let asr;
-onmessage=async({data:{audio,language}})=>{
+onmessage=async({data:{audio,language,warm}})=>{
   try{
-    asr??=await pipeline("automatic-speech-recognition","Xenova/whisper-tiny",{dtype:"q8"});
-    const {text}=await asr(audio,{language,task:"transcribe"});
+    asr??=pipeline("automatic-speech-recognition","Xenova/whisper-tiny",{dtype:"q8"});
+    const run=await asr;
+    if(warm) return postMessage({ready:true});
+    const {text}=await run(audio,{language,task:"transcribe"});
     postMessage({text:text.trim()});
-  }catch(e){postMessage({error:String(e)})}
+  }catch(e){asr=null;postMessage({error:String(e)})}
 };
